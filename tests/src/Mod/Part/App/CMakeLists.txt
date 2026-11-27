@@ -26,7 +26,6 @@ add_executable(Part_tests_run
         PartTestHelpers.cpp
         PreviewExtension.cpp
         PropertyTopoShape.cpp
-        SignalException.cpp
         Tools.cpp
         TopoDS_Shape.cpp
         TopoShape.cpp
