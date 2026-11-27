@@ -2129,7 +2129,6 @@ void initExceptions()
 
 void Application::init(int argc, char ** argv)
 {
-    const bool isPythonModule = Py_IsInitialized() != 0;
     try {
         // Establish the initial Base snapshot before application or GUI preferences can override it.
         Base::publishNumericLocaleContext(
@@ -2137,12 +2136,7 @@ void Application::init(int argc, char ** argv)
         );
 
         Base::SystemHandler::installNewHandler();
-        if (!isPythonModule) {
-            Base::SystemHandler::installSegfaultHandler();
-        }
-        else {
-            Base::SystemHandler::installExceptionTranslator();
-        }
+        Base::SystemHandler::installSegfaultHandler();
 
         initTypes();
 
@@ -2150,9 +2144,7 @@ void Application::init(int argc, char ** argv)
 
         // Set up our crash reporting AFTER the call to initConfig, but BEFORE we start doing
         // things that might crash...
-        // An external Python interpreter owns its process-wide signal handlers,
-        // but can still inspect reports from previous runs.
-        initCrashReporter(!isPythonModule);
+        initCrashReporter();
 
         initApplication();
         initExceptions();
@@ -3033,15 +3025,13 @@ void Application::SaveEnv(const char* s)
     }
 }
 
-void Application::initCrashReporter(bool installHandlers)
+void Application::initCrashReporter()
 {
     // Make sure anything that escapes doesn't abort startup: this is non-fatal
     try {
         const std::string crashReportsDirectory {getUserAppDataDir() + "CrashReports"};
-        if (installHandlers) {
-            Base::CrashReporter::Writer::prewarm();
-            Base::CrashReporter::Writer::install(crashReportsDirectory);
-        }
+        Base::CrashReporter::Writer::prewarm();
+        Base::CrashReporter::Writer::install(crashReportsDirectory);
         Base::CrashReporter::Manager::scan(
             crashReportsDirectory,
             {},
