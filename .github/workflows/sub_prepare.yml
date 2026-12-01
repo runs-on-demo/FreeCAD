@@ -105,7 +105,10 @@ jobs:
         if: "!inputs.skipBuild"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          submodules: true
+          # Trial: this job only runs tools/lint/changed_lines.py; the rest of the tree and the
+          # submodules are not read.
+          sparse-checkout: |
+            tools/lint
       - name: Determine base and head SHA in case of PR
         if: env.isPR == 'true' && !inputs.skipBuild
         run: |

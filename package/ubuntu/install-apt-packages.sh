@@ -103,4 +103,5 @@ packages=(
 )
 
 # Install all packages
-sudo apt-get install -y --no-install-recommends "${packages[@]}"
+# Trial: a download that hangs is dropped after 30 s and tried again, up to 3 times.
+sudo apt-get install -y --no-install-recommends -o Acquire::Retries=3 -o Acquire::http::Timeout=30 "${packages[@]}"

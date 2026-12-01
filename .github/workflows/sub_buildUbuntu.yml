@@ -63,7 +63,6 @@ jobs:
       CCACHE_CONFIGPATH: ${{ github.workspace }}/ccache/config
       CCACHE_DIR: ${{ github.workspace }}/ccache
       CCACHE_MAXSIZE: 1G
-      CCACHE_NODIRECT: true
       CCACHE_NOHASHDIR: true
       CCACHE_NOINODECACHE: true
       CCACHE_SLOPPINESS: "include_file_ctime,include_file_mtime,pch_defines,time_macros"
@@ -219,24 +218,23 @@ jobs:
           errorFile: ${{ env.logdir }}InstallErrors.log
           reportFile: ${{env.reportdir}}${{ env.reportfilename }}
 
-      - name: FreeCAD CLI tests on install
-        timeout-minutes: 10
-        uses: ./.github/workflows/actions/runPythonTests
-        with:
-          testDescription: "CLI tests on install"
-          testCommand: FreeCADCmd -t 0
-          logFile: ${{ env.logdir }}TestCLIInstall.log
-          reportFile: ${{env.reportdir}}${{ env.reportfilename }}
-
-      - name: FreeCAD GUI tests on install
+      - name: "Trial: FreeCAD CLI and GUI tests on install, side by side"
         timeout-minutes: 15
-        uses: ./.github/workflows/actions/runPythonTests
-        with:
-          testDescription: "GUI tests on install"
-          # Use Python wrapper to run only GUI-registered tests using the installed FreeCAD
-          testCommand: xvfb-run python3 ./.github/scripts/run_gui_tests.py "FreeCAD"
-          logFile: ${{ env.logdir }}TestGUIInstall.log
-          reportFile: ${{env.reportdir}}${{ env.reportfilename }}
+        shell: bash -l {0}
+        run: |
+          # The two suites as upstream runs them, started together, each with a user directory
+          # and a log of its own. Both must pass.
+          mkdir -p "${{ env.logdir }}"
+          strip() { sed -Ee "/[[:blank:]]*\\([[:digit:]]{1,3} %\\)[[:blank:]]*/d"; }
+          start=$SECONDS
+          ( set -o pipefail; FREECAD_USER_HOME=$(mktemp -d) FreeCADCmd -t 0 2>&1 | strip > "${{ env.logdir }}TestCLIInstall.log"; echo "CLI suite: exit $? after $((SECONDS - start)) s" ) > /tmp/cli.result &
+          ( set -o pipefail; FREECAD_USER_HOME=$(mktemp -d) xvfb-run -a python3 ./.github/scripts/run_gui_tests.py "FreeCAD" 2>&1 | strip > "${{ env.logdir }}TestGUIInstall.log"; echo "GUI suite: exit $? after $((SECONDS - start)) s" ) > /tmp/gui.result &
+          wait
+          echo "::group::CLI tests on install"; cat "${{ env.logdir }}TestCLIInstall.log"; echo "::endgroup::"
+          echo "::group::GUI tests on install"; cat "${{ env.logdir }}TestGUIInstall.log"; echo "::endgroup::"
+          cat /tmp/cli.result /tmp/gui.result
+          echo "Both suites: $((SECONDS - start)) s"
+          grep -q 'exit 0 ' /tmp/cli.result && grep -q 'exit 0 ' /tmp/gui.result
 
       - name: Save Compiler Cache
         id: cache-save
