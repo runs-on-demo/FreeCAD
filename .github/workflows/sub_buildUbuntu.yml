@@ -54,7 +54,7 @@ permissions:
 jobs:
 
   Build:
-    runs-on: runs-on=${{ github.run_id }}/env=dev-sujoysingh/family=m8azn.xlarge/image=ubuntu26-full-x64
+    runs-on: runs-on=${{ github.run_id }}/env=dev-sujoysingh/cpu=8/ram=16+64/family=c8a+m8a+r8a/spot=false/image=ubuntu26-full-x64
     continue-on-error: ${{ inputs.allowedToFail }}
     env:
       CCACHE_COMPILERCHECK: "%compiler% -dumpfullversion -dumpversion" # default:mtime
