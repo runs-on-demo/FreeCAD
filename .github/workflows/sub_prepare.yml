@@ -73,7 +73,7 @@ jobs:
       logdir: /tmp/logs/
       reportdir: /tmp/report/
       reportfilename: ${{ inputs.artifactBasename }}-report.md
-    runs-on: runs-on=${{ github.run_id }}/env=dev-sujoysingh/cpu=2/ram=4+8/family=c8a+m8a/image=ubuntu24-full-x64
+    runs-on: runs-on=${{ github.run_id }}/env=dev-sujoysingh/cpu=2/ram=4+8/family=c8a+m8a/extras=s3-cache+git-cache+apt-cache/image=ubuntu24-full-x64
     defaults:
       run:
         shell: bash

@@ -105,7 +105,7 @@ jobs:
 
   Lint:
     if: inputs.changedFiles != ''
-    runs-on: runs-on=${{ github.run_id }}/env=dev-sujoysingh/cpu=4/ram=8+16/family=c8a+m8a/volume=80gb/image=ubuntu26-full-x64
+    runs-on: runs-on=${{ github.run_id }}/env=dev-sujoysingh/cpu=4/ram=8+16/family=c8a+m8a/volume=80gb/extras=s3-cache+git-cache+apt-cache/image=ubuntu26-full-x64
     env:
       logdir: /tmp/logs/
       fixesdir: /tmp/fixes/
