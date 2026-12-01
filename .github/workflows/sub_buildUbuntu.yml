@@ -64,6 +64,7 @@ jobs:
       CCACHE_DIR: ${{ github.workspace }}/ccache
       CCACHE_MAXSIZE: 1G
       CCACHE_NODIRECT: true
+      CCACHE_LOGFILE: /tmp/ccache.log
       CCACHE_NOHASHDIR: true
       CCACHE_NOINODECACHE: true
       CCACHE_SLOPPINESS: "include_file_ctime,include_file_mtime,pch_defines,time_macros"
@@ -156,6 +157,14 @@ jobs:
           logFile: ${{ env.logdir }}Build.log
           errorFile: ${{ env.logdir }}BuildErrors.log
           reportFile: ${{env.reportdir}}${{ env.reportfilename }}
+
+      - name: "Trial: name the compiles that missed the cache"
+        if: always()
+        run: |
+          grep -oE 'Result: [a-z_]+' /tmp/ccache.log | sort | uniq -c || true
+          echo "::group::Source files whose compile missed"
+          awk '{ pid=$2 } /Source file: /{ src[pid]=$NF } /Result: .*miss/{ print src[pid] }' /tmp/ccache.log | sort | uniq -c | sort -rn | head -200 || true
+          echo "::endgroup::"
 
       - name: Print ccache statistics after Build
         if: always()
