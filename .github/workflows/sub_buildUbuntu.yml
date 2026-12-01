@@ -54,7 +54,7 @@ permissions:
 jobs:
 
   Build:
-    runs-on: runs-on=${{ github.run_id }}/env=dev-sujoysingh/cpu=8/ram=16+64/family=c8a+m8a+r8a/spot=false/image=ubuntu26-full-x64
+    runs-on: runs-on=${{ github.run_id }}/env=dev-sujoysingh/cpu=8/ram=16+64/family=c8a+m8a+r8a/spot=false/extras=s3-cache+git-cache+apt-cache/image=ubuntu26-full-x64
     continue-on-error: ${{ inputs.allowedToFail }}
     env:
       CCACHE_COMPILERCHECK: "%compiler% -dumpfullversion -dumpversion" # default:mtime
@@ -87,6 +87,10 @@ jobs:
         uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
+
+      # bench D: Magic Cache needs this step before the cache steps (it is a no-op on GitHub's runners).
+      - name: Set up RunsOn
+        uses: runs-on/action@v2
 
       - name: Checking out source code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
