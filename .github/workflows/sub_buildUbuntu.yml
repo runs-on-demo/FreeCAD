@@ -64,6 +64,9 @@ jobs:
       CCACHE_DIR: ${{ github.workspace }}/ccache
       CCACHE_MAXSIZE: 1G
       CCACHE_NOHASHDIR: true
+      # Trial: Qt's rcc writes each resource file's modification time into qrc_*.cpp, so the 40
+      # generated files differ on every checkout and never come from the cache. A fixed date.
+      QT_RCC_SOURCE_DATE_OVERRIDE: 1
       CCACHE_NOINODECACHE: true
       CCACHE_SLOPPINESS: "include_file_ctime,include_file_mtime,pch_defines,time_macros"
       CC: /usr/bin/gcc
