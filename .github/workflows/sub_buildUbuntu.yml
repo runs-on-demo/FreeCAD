@@ -69,6 +69,9 @@ jobs:
       CCACHE_SLOPPINESS: "include_file_ctime,include_file_mtime,pch_defines,time_macros"
       CC: /usr/bin/gcc
       CXX: /usr/bin/g++
+      # rcc writes each resource file's modification time into qrc_*.cpp, which changes with
+      # every checkout: with a fixed date the generated files can come from ccache.
+      QT_RCC_SOURCE_DATE_OVERRIDE: 1
       #CC: /usr/bin/clang
       #CXX: /usr/bin/clang++
       builddir: ${{ github.workspace }}/build/release/
