@@ -219,22 +219,30 @@ jobs:
           errorFile: ${{ env.logdir }}InstallErrors.log
           reportFile: ${{env.reportdir}}${{ env.reportfilename }}
 
+      - name: Run FreeCAD CLI and GUI tests on install
+        timeout-minutes: 15
+        shell: bash -l {0}
+        run: |
+          # Each suite uses one core, so both run at the same time, each with a user directory
+          # of its own. The two steps below print each suite's output and write its report.
+          # The GUI suite goes through the Python wrapper, to run only GUI-registered tests.
+          ( FREECAD_USER_HOME=$(mktemp -d) FreeCADCmd -t 0 > /tmp/TestCLIInstall.out 2>&1; echo $? > /tmp/TestCLIInstall.exit ) &
+          ( FREECAD_USER_HOME=$(mktemp -d) xvfb-run python3 ./.github/scripts/run_gui_tests.py "FreeCAD" > /tmp/TestGUIInstall.out 2>&1; echo $? > /tmp/TestGUIInstall.exit ) &
+          wait
+
       - name: FreeCAD CLI tests on install
-        timeout-minutes: 10
         uses: ./.github/workflows/actions/runPythonTests
         with:
           testDescription: "CLI tests on install"
-          testCommand: FreeCADCmd -t 0
+          testCommand: cat /tmp/TestCLIInstall.out; exit $(cat /tmp/TestCLIInstall.exit)
           logFile: ${{ env.logdir }}TestCLIInstall.log
           reportFile: ${{env.reportdir}}${{ env.reportfilename }}
 
       - name: FreeCAD GUI tests on install
-        timeout-minutes: 15
         uses: ./.github/workflows/actions/runPythonTests
         with:
           testDescription: "GUI tests on install"
-          # Use Python wrapper to run only GUI-registered tests using the installed FreeCAD
-          testCommand: xvfb-run python3 ./.github/scripts/run_gui_tests.py "FreeCAD"
+          testCommand: cat /tmp/TestGUIInstall.out; exit $(cat /tmp/TestGUIInstall.exit)
           logFile: ${{ env.logdir }}TestGUIInstall.log
           reportFile: ${{env.reportdir}}${{ env.reportfilename }}
 
