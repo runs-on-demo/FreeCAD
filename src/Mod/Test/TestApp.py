@@ -121,3 +121,5 @@ def testDocument():
     suite = unittest.TestSuite()
     suite.addTest(unittest.defaultTestLoader.loadTestsFromName("TestDocument"))
     TestText(suite)
+
+# CI trial: a Python-only change, warm run 1
